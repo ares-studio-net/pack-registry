@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Overview · Ares Pack Registry Docs</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+  <label for="nav-toggle" class="nav-toggle__btn" aria-label="Toggle navigation">☰</label>
+  <nav class="sidebar">
+  <a class="brand" href="index.html"><span class="brand__mark">◆</span> Ares Pack Registry</a>
+  <p class="sidebar__label">Developer Docs</p>
+  <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="01-system-overview.html" class="active">System Overview</a></li>
+      <li><a href="02-manifest-spec.html">Manifest Spec</a></li>
+      <li><a href="03-registry-spec.html">Registry Spec</a></li>
+      <li><a href="04-merger-behavior.html">Merger Behavior</a></li>
+      <li><a href="05-adding-a-product.html">Adding a Product</a></li>
+      <li><a href="06-plugin-integration-contract.html">Plugin Contract</a></li>
+  </ul>
+  <div class="sidebar__foot">
+    <a href="https://github.com/ares-studio-net/pack-registry" target="_blank" rel="noopener">Registry repo ↗</a>
+    <a href="https://github.com/ares-studio-net/pack-merger" target="_blank" rel="noopener">Merger repo ↗</a>
+  </div>
+</nav>
+  <main class="content">
+    <article class="doc">
+      <h1>System Overview</h1>
+      <blockquote>
+      <p><strong>Who reads this / when:</strong> every Ares dev, once, before touching packs, the
+      registry, the merger, or the future plugin. This is the map.</p>
+      </blockquote>
+      <h2>The problem</h2>
+      <p>Minecraft: Java Edition renders chat emojis as <strong>bitmap-font glyphs</strong>. Each glyph
+      is a texture bound to a Unicode codepoint via a font provider JSON. Emoji packs
+      (Ares and third-party alike) put their glyphs in the <strong>Private Use Area</strong>
+      (<code>U+E000–U+F8FF</code>) because that block has no standard characters.</p>
+      <p>Nothing coordinates those choices. Two packs routinely claim the same codepoint.
+      When a server admin merges an Ares pack with a third-party pack, whichever pack
+      &quot;wins&quot; the file overwrite clobbers the other&#39;s glyph. Ares emojis silently break.</p>
+      <h2>The idea</h2>
+      <p>Give every Ares glyph a <strong>stable id</strong> and a <strong>movable codepoint</strong>, and publish
+      that mapping so a merge tool can:</p>
+      <ol>
+      <li><strong>Prove</strong> a colliding codepoint belongs to an Ares product (not just claim it).</li>
+      <li><strong>Relocate</strong> the Ares glyph to a free codepoint instead of clobbering it.</li>
+      <li><strong>Tell the admin</strong> the new codepoints so the plugin keeps resolving shortcodes.</li>
+      </ol>
+      <h2>The pieces</h2>
+      <pre><code> ┌─────────────────┐     ares.meta.json      ┌──────────────────────┐
+       │  Resource pack   │ ─── (claims identity) ─▶│  ares-chat pack build │
+       │  (zip)           │                         └──────────────────────┘
+       │  • pack.mcmeta   │
+       │  • ares.meta.json│──registry URL──┐
+       │  • font/*.json   │                ▼
+       │  • textures      │        ┌───────────────────────────┐
+       └────────┬─────────┘        │  pack-registry (this repo) │
+                │                  │  &lt;owner&gt;/&lt;product&gt;/         │
+                │                  │    registry.json  ← proof   │
+                │                  │    TREE.md        ← humans   │
+                │                  └───────────────────────────┘
+                │                            ▲
+                ▼                            │ fetch + validate
+       ┌───────────────────────────────────────────────────┐
+       │  Pack Merger website (browser, no server)          │
+       │  1. read packs   2. read manifests + registries    │
+       │  3. merge files  4. resolve font codepoint clashes │
+       │  5. relocate Ares glyphs   6. emit merged.zip       │
+       └───────────────┬───────────────────────┬────────────┘
+                       │                        │
+            merged-pack.zip           emoji-overrides.yml snippet
+                       │                        │
+                       ▼                        ▼
+              players&#39; clients          ares-chat plugin (future)
+                                        re-resolves id → new codepoint
+      </code></pre>
+      <h2>The core invariant</h2>
+      <blockquote>
+      <p><strong><code>id</code> and <code>shortcode</code> are permanent. <code>codepoint</code> is mutable.</strong></p>
+      </blockquote>
+      <ul>
+      <li><code>id</code> (<code>fire</code>) is the primary key. Everything keys on it.</li>
+      <li><code>shortcode</code> (<code>:fire:</code>) is what players type. It must stay stable or chat breaks.</li>
+      <li><code>codepoint</code> (<code>E801</code>) is an implementation detail. The whole system exists so it
+      can change freely when a collision forces a relocation.</li>
+      </ul>
+      <p>Because consumers key on <code>id</code>, moving <code>:fire:</code> from <code>E801</code> to <code>E800</code> is invisible
+      to players: the plugin looks up <code>fire</code>, gets the new codepoint, and renders it.</p>
+      <h2>Trust in one sentence</h2>
+      <p>A manifest <strong>claims</strong> identity; the registry <strong>proves</strong> ownership; and only
+      registries served from <code>raw.githubusercontent.com/ares-studio-net/pack-registry/</code>
+      are trusted — so a malicious pack cannot forge ownership with its own registry.</p>
+      <h2>Where to go next</h2>
+      <table>
+      <thead>
+      <tr>
+      <th>You want to…</th>
+      <th>Read</th>
+      </tr>
+      </thead>
+      <tbody><tr>
+      <td>Understand <code>ares.meta.json</code></td>
+      <td><code>02-manifest-spec.md</code></td>
+      </tr>
+      <tr>
+      <td>Understand <code>registry.json</code></td>
+      <td><code>03-registry-spec.md</code></td>
+      </tr>
+      <tr>
+      <td>Understand how the merger resolves conflicts</td>
+      <td><code>04-merger-behavior.md</code></td>
+      </tr>
+      <tr>
+      <td>Ship a brand-new Ares product</td>
+      <td><code>05-adding-a-product.md</code></td>
+      </tr>
+      <tr>
+      <td>Build the plugin that consumes all this</td>
+      <td><code>06-plugin-integration-contract.md</code></td>
+      </tr>
+      </tbody></table>
+
+    </article>
+    <div class="pager">
+  <a class="pager__prev" href="index.html">← Home</a>
+  <a class="pager__next" href="02-manifest-spec.html">Manifest Spec →</a>
+</div>
+    <footer class="site-foot">
+      Generated from <a href="https://github.com/ares-studio-net/pack-registry/blob/main/docs">docs/</a> · edit the Markdown, then run <code>npm run gen-site</code>.
+    </footer>
+  </main>
+</body>
+</html>

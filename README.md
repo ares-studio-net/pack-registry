@@ -71,6 +71,24 @@ See [`docs/05-adding-a-product.md`](docs/05-adding-a-product.md).
 Internal developer docs live in [`docs/`](docs/). Start with
 [`docs/01-system-overview.md`](docs/01-system-overview.md).
 
+### Docs site (GitHub Pages)
+
+The same docs are published as a browsable site under [`docs/`](docs/): the
+Markdown files are the source of truth, and `npm run gen-site` renders them into
+static HTML (`docs/index.html`, one page per doc, `docs/assets/site.css`) with a
+`.nojekyll` marker so Pages serves the files as-is.
+
+```bash
+npm run gen-site        # regenerate the HTML site from the Markdown
+npm run gen-site:check  # CI: fail if the committed site is stale
+```
+
+**Enable it once:** repo **Settings → Pages → Build and deployment → Deploy from
+a branch → `main` / `/docs`**. The site then serves at
+`https://ares-studio-net.github.io/pack-registry/`. No GitHub Actions or
+`workflow` scope required. Edit the Markdown, run `npm run gen-site`, and commit
+the regenerated HTML.
+
 ## License
 
 The registry data and schemas are released under CC0 / public domain. See

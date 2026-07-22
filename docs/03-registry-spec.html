@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registry Spec · Ares Pack Registry Docs</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+  <label for="nav-toggle" class="nav-toggle__btn" aria-label="Toggle navigation">☰</label>
+  <nav class="sidebar">
+  <a class="brand" href="index.html"><span class="brand__mark">◆</span> Ares Pack Registry</a>
+  <p class="sidebar__label">Developer Docs</p>
+  <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="01-system-overview.html">System Overview</a></li>
+      <li><a href="02-manifest-spec.html">Manifest Spec</a></li>
+      <li><a href="03-registry-spec.html" class="active">Registry Spec</a></li>
+      <li><a href="04-merger-behavior.html">Merger Behavior</a></li>
+      <li><a href="05-adding-a-product.html">Adding a Product</a></li>
+      <li><a href="06-plugin-integration-contract.html">Plugin Contract</a></li>
+  </ul>
+  <div class="sidebar__foot">
+    <a href="https://github.com/ares-studio-net/pack-registry" target="_blank" rel="noopener">Registry repo ↗</a>
+    <a href="https://github.com/ares-studio-net/pack-merger" target="_blank" rel="noopener">Merger repo ↗</a>
+  </div>
+</nav>
+  <main class="content">
+    <article class="doc">
+      <h1>Registry Spec (<code>registry.json</code>)</h1>
+      <blockquote>
+      <p><strong>Who reads this / when:</strong> anyone editing a product registry or building a tool
+      that consumes it. Schema:
+      <a href="https://github.com/ares-studio-net/pack-registry/blob/main/schema/registry.schema.json"><code>schema/registry.schema.json</code></a>.</p>
+      </blockquote>
+      <h2>What it is</h2>
+      <p>The <strong>authoritative machine contract</strong> for one product&#39;s glyphs. One file per
+      product at <code>&lt;owner&gt;/&lt;product&gt;/registry.json</code>. It is the proof half of the trust
+      model: the manifest claims identity, this file proves which codepoints the
+      product owns.</p>
+      <h2>Format</h2>
+      <pre><code class="language-json">{
+        &quot;schema&quot;: 1,
+        &quot;product&quot;: &quot;ares-chat&quot;,
+        &quot;revision&quot;: 1,
+        &quot;reservedRanges&quot;: [{ &quot;from&quot;: &quot;E800&quot;, &quot;to&quot;: &quot;E9FF&quot; }],
+        &quot;glyphs&quot;: [
+          {
+            &quot;id&quot;: &quot;fire&quot;,
+            &quot;shortcode&quot;: &quot;:fire:&quot;,
+            &quot;codepoint&quot;: &quot;E801&quot;,
+            &quot;texture&quot;: &quot;assets/ares/textures/font/fire.png&quot;,
+            &quot;since&quot;: &quot;1.0.0&quot;
+          }
+        ]
+      }
+      </code></pre>
+      <h2>Fields</h2>
+      <table>
+      <thead>
+      <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Rules</th>
+      </tr>
+      </thead>
+      <tbody><tr>
+      <td><code>schema</code></td>
+      <td>int</td>
+      <td>Registry format version. Only <code>1</code> is defined.</td>
+      </tr>
+      <tr>
+      <td><code>product</code></td>
+      <td>string</td>
+      <td><code>[a-z0-9-]+</code>. <strong>Must equal the parent folder name.</strong></td>
+      </tr>
+      <tr>
+      <td><code>revision</code></td>
+      <td>int</td>
+      <td>≥ 1. <strong>Bump on ANY codepoint change.</strong></td>
+      </tr>
+      <tr>
+      <td><code>reservedRanges</code></td>
+      <td>array</td>
+      <td>≥ 1 range <code>{from,to}</code>, uppercase 4-hex, both inside <code>E000–F8FF</code>.</td>
+      </tr>
+      <tr>
+      <td><code>glyphs</code></td>
+      <td>array</td>
+      <td>The glyphs (see below).</td>
+      </tr>
+      </tbody></table>
+      <h3>Glyph</h3>
+      <table>
+      <thead>
+      <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Rules</th>
+      </tr>
+      </thead>
+      <tbody><tr>
+      <td><code>id</code></td>
+      <td>string</td>
+      <td><code>[a-z0-9_]+</code>. <strong>Immutable once published.</strong> Primary key.</td>
+      </tr>
+      <tr>
+      <td><code>shortcode</code></td>
+      <td>string</td>
+      <td><code>:[a-z0-9_]+:</code>. <strong>Immutable once published.</strong></td>
+      </tr>
+      <tr>
+      <td><code>codepoint</code></td>
+      <td>string</td>
+      <td>Uppercase 4-hex, no <code>U+</code>. <strong>Mutable.</strong> Must be in the PUA.</td>
+      </tr>
+      <tr>
+      <td><code>texture</code></td>
+      <td>string</td>
+      <td>Path inside the pack, <code>assets/….png</code>.</td>
+      </tr>
+      <tr>
+      <td><code>since</code></td>
+      <td>string</td>
+      <td>Optional semver of the release that introduced the glyph.</td>
+      </tr>
+      </tbody></table>
+      <h2>Invariants — read this twice</h2>
+      <blockquote>
+      <p><strong><code>id</code> and <code>shortcode</code> NEVER change once published. <code>codepoint</code> MAY change.</strong></p>
+      </blockquote>
+      <p>Consumers key on <code>id</code>. A codepoint move is the <em>point</em> of the system, not a
+      breaking change. Renaming an <code>id</code> or <code>shortcode</code>, however, breaks every consumer
+      and every player who typed it — so it is forbidden. To retire a glyph, remove it
+      (and bump <code>revision</code>); to rename, add a new glyph with a new <code>id</code>.</p>
+      <h2><code>reservedRanges</code> policy</h2>
+      <ul>
+      <li>Each product reserves one or more sub-ranges of the PUA (<code>E000–F8FF</code>).</li>
+      <li>Glyphs <em>should</em> live inside a reserved range, but they are <strong>allowed</strong> to sit
+      outside it — a relocation performed by the merger may legitimately push a glyph
+      out of the reserved range, and that state can be committed back. The validator
+      emits a <strong>warning</strong>, not an error, for out-of-range codepoints.</li>
+      <li>Ranges must not overlap between products. The master list of claimed ranges is
+      maintained in <code>05-adding-a-product.md</code>.</li>
+      </ul>
+      <h2>How CI validates (<code>scripts/validate.ts</code>)</h2>
+      <p>Hard failures (fail the PR):</p>
+      <ul>
+      <li>Schema violation against <code>registry.schema.json</code>.</li>
+      <li>Duplicate <code>id</code> within a product.</li>
+      <li>Duplicate <code>codepoint</code> within a product.</li>
+      <li>Any <code>codepoint</code> outside the PUA <code>E000–F8FF</code>.</li>
+      <li><code>product</code> field not matching the folder name.</li>
+      <li>A <code>codepoint</code> changed (or a glyph removed) vs. the base branch <strong>without</strong>
+      incrementing <code>revision</code>.</li>
+      <li>A <code>shortcode</code> changed for an existing <code>id</code>.</li>
+      </ul>
+      <p>Warnings (never fail):</p>
+      <ul>
+      <li><code>codepoint</code> outside the product&#39;s <code>reservedRanges</code>.</li>
+      </ul>
+      <h2>How <code>TREE.md</code> is generated (<code>scripts/gen-tree.ts</code>)</h2>
+      <p><code>TREE.md</code> is a fixed-width, human-readable view — one line per glyph, sorted by
+      codepoint. It is <strong>machine-owned</strong>: never hand-edit it. Regenerate with
+      <code>npm run gen-tree</code> and commit the result. CI runs <code>npm run gen-tree:check</code> and
+      fails the PR if the committed <code>TREE.md</code> differs from freshly generated output.</p>
+      <h2>PR checklist for contributions</h2>
+      <ol>
+      <li>Edit <code>registry.json</code>. Never touch an existing <code>id</code>/<code>shortcode</code>.</li>
+      <li>Bump <code>revision</code> if any <code>codepoint</code> changed or a glyph was removed.</li>
+      <li>Keep codepoints in the PUA; keep them in a <code>reservedRange</code> unless a relocation
+      forced otherwise.</li>
+      <li><code>npm run gen-tree &amp;&amp; npm run validate</code> locally; commit the updated <code>TREE.md</code>.</li>
+      <li>Open the PR — CI re-runs both checks.</li>
+      </ol>
+
+    </article>
+    <div class="pager">
+  <a class="pager__prev" href="02-manifest-spec.html">← Manifest Spec</a>
+  <a class="pager__next" href="04-merger-behavior.html">Merger Behavior →</a>
+</div>
+    <footer class="site-foot">
+      Generated from <a href="https://github.com/ares-studio-net/pack-registry/blob/main/docs">docs/</a> · edit the Markdown, then run <code>npm run gen-site</code>.
+    </footer>
+  </main>
+</body>
+</html>

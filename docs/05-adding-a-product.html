@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adding a Product · Ares Pack Registry Docs</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+  <label for="nav-toggle" class="nav-toggle__btn" aria-label="Toggle navigation">☰</label>
+  <nav class="sidebar">
+  <a class="brand" href="index.html"><span class="brand__mark">◆</span> Ares Pack Registry</a>
+  <p class="sidebar__label">Developer Docs</p>
+  <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="01-system-overview.html">System Overview</a></li>
+      <li><a href="02-manifest-spec.html">Manifest Spec</a></li>
+      <li><a href="03-registry-spec.html">Registry Spec</a></li>
+      <li><a href="04-merger-behavior.html">Merger Behavior</a></li>
+      <li><a href="05-adding-a-product.html" class="active">Adding a Product</a></li>
+      <li><a href="06-plugin-integration-contract.html">Plugin Contract</a></li>
+  </ul>
+  <div class="sidebar__foot">
+    <a href="https://github.com/ares-studio-net/pack-registry" target="_blank" rel="noopener">Registry repo ↗</a>
+    <a href="https://github.com/ares-studio-net/pack-merger" target="_blank" rel="noopener">Merger repo ↗</a>
+  </div>
+</nav>
+  <main class="content">
+    <article class="doc">
+      <h1>Adding a New Product</h1>
+      <blockquote>
+      <p><strong>Who reads this / when:</strong> an Ares dev shipping a brand-new product that has its
+      own font glyphs. Follow top to bottom once per product.</p>
+      </blockquote>
+      <h2>0. Claimed PUA ranges</h2>
+      <p>Keep this table current — it is the source of truth for range reservations.
+      Ranges must not overlap.</p>
+      <table>
+      <thead>
+      <tr>
+      <th>Owner</th>
+      <th>Product</th>
+      <th>Reserved range</th>
+      <th>Slots</th>
+      </tr>
+      </thead>
+      <tbody><tr>
+      <td>ares-studio</td>
+      <td>ares-chat</td>
+      <td><code>U+E800–U+E9FF</code></td>
+      <td>512</td>
+      </tr>
+      <tr>
+      <td><em>(next)</em></td>
+      <td><em>(reserve here before you start)</em></td>
+      <td></td>
+      <td></td>
+      </tr>
+      </tbody></table>
+      <p>Pick the <strong>next free</strong> contiguous block. Suggested block size is 512
+      (<code>0x200</code>) unless you know you need more. Stay inside <code>E000–F8FF</code>.</p>
+      <h2>1. Pick slugs</h2>
+      <ul>
+      <li><code>owner</code> — your studio/team slug, lowercase <code>[a-z0-9-]+</code> (usually <code>ares-studio</code>).</li>
+      <li><code>product</code> — the product slug, lowercase <code>[a-z0-9-]+</code>.</li>
+      </ul>
+      <p>These become the folder path <code>&lt;owner&gt;/&lt;product&gt;/</code>.</p>
+      <h2>2. Create the registry file</h2>
+      <p>Create <code>&lt;owner&gt;/&lt;product&gt;/registry.json</code>:</p>
+      <pre><code class="language-json">{
+        &quot;schema&quot;: 1,
+        &quot;product&quot;: &quot;your-product&quot;,
+        &quot;revision&quot;: 1,
+        &quot;reservedRanges&quot;: [{ &quot;from&quot;: &quot;EA00&quot;, &quot;to&quot;: &quot;EBFF&quot; }],
+        &quot;glyphs&quot;: [
+          {
+            &quot;id&quot;: &quot;example&quot;,
+            &quot;shortcode&quot;: &quot;:example:&quot;,
+            &quot;codepoint&quot;: &quot;EA00&quot;,
+            &quot;texture&quot;: &quot;assets/yourns/textures/font/example.png&quot;,
+            &quot;since&quot;: &quot;1.0.0&quot;
+          }
+        ]
+      }
+      </code></pre>
+      <p>Rules to respect from day one (see <code>03-registry-spec.md</code>):</p>
+      <ul>
+      <li><code>product</code> must equal the folder name.</li>
+      <li><code>id</code> and <code>shortcode</code> are permanent — choose carefully.</li>
+      <li>Every <code>codepoint</code> inside your reserved range and inside the PUA.</li>
+      <li>Uppercase 4-hex codepoints, no <code>U+</code>.</li>
+      </ul>
+      <h2>3. Generate the tree and validate</h2>
+      <pre><code class="language-bash">npm install        # first time only
+      npm run gen-tree   # creates &lt;owner&gt;/&lt;product&gt;/TREE.md
+      npm run validate   # schema + semantic checks; must be clean
+      </code></pre>
+      <p>Commit <code>registry.json</code> <strong>and</strong> the generated <code>TREE.md</code>.</p>
+      <h2>4. Add the manifest to your pack build</h2>
+      <p>Put <code>ares.meta.json</code> at the root of your resource pack zip (see
+      <code>02-manifest-spec.md</code>):</p>
+      <pre><code class="language-json">{
+        &quot;schema&quot;: 1,
+        &quot;owner&quot;: &quot;ares-studio&quot;,
+        &quot;product&quot;: &quot;your-product&quot;,
+        &quot;packVersion&quot;: &quot;1.0.0&quot;,
+        &quot;registry&quot;: &quot;https://raw.githubusercontent.com/ares-studio-net/pack-registry/main/ares-studio/your-product/registry.json&quot;
+      }
+      </code></pre>
+      <p>The <code>registry</code> URL must point at your file on <code>main</code>, under the trusted host, or
+      the merger will treat your pack as untrusted.</p>
+      <h2>5. Open a PR</h2>
+      <p>CI (<code>validate.yml</code>) runs <code>npm run validate</code> and <code>npm run gen-tree:check</code>. Both
+      must pass:</p>
+      <ul>
+      <li>schema valid, no duplicate ids/codepoints, codepoints in the PUA;</li>
+      <li><code>revision</code> bumped if you changed any codepoint (n/a for a brand-new file);</li>
+      <li><code>TREE.md</code> matches freshly generated output.</li>
+      </ul>
+      <p>Once merged to <code>main</code>, the raw URL goes live and the merger can prove your
+      product&#39;s ownership.</p>
+      <h2>6. Update the ranges table</h2>
+      <p>Add your reserved range to the table in section 0 of this doc in the same PR, so
+      the next product doesn&#39;t collide with you.</p>
+
+    </article>
+    <div class="pager">
+  <a class="pager__prev" href="04-merger-behavior.html">← Merger Behavior</a>
+  <a class="pager__next" href="06-plugin-integration-contract.html">Plugin Contract →</a>
+</div>
+    <footer class="site-foot">
+      Generated from <a href="https://github.com/ares-studio-net/pack-registry/blob/main/docs">docs/</a> · edit the Markdown, then run <code>npm run gen-site</code>.
+    </footer>
+  </main>
+</body>
+</html>

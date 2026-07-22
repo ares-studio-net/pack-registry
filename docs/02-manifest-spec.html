@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manifest Spec · Ares Pack Registry Docs</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+  <label for="nav-toggle" class="nav-toggle__btn" aria-label="Toggle navigation">☰</label>
+  <nav class="sidebar">
+  <a class="brand" href="index.html"><span class="brand__mark">◆</span> Ares Pack Registry</a>
+  <p class="sidebar__label">Developer Docs</p>
+  <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="01-system-overview.html">System Overview</a></li>
+      <li><a href="02-manifest-spec.html" class="active">Manifest Spec</a></li>
+      <li><a href="03-registry-spec.html">Registry Spec</a></li>
+      <li><a href="04-merger-behavior.html">Merger Behavior</a></li>
+      <li><a href="05-adding-a-product.html">Adding a Product</a></li>
+      <li><a href="06-plugin-integration-contract.html">Plugin Contract</a></li>
+  </ul>
+  <div class="sidebar__foot">
+    <a href="https://github.com/ares-studio-net/pack-registry" target="_blank" rel="noopener">Registry repo ↗</a>
+    <a href="https://github.com/ares-studio-net/pack-merger" target="_blank" rel="noopener">Merger repo ↗</a>
+  </div>
+</nav>
+  <main class="content">
+    <article class="doc">
+      <h1>Manifest Spec (<code>ares.meta.json</code>)</h1>
+      <blockquote>
+      <p><strong>Who reads this / when:</strong> a dev adding Ares identity to a resource pack build,
+      or anyone implementing manifest parsing. Schema:
+      <a href="https://github.com/ares-studio-net/pack-registry/blob/main/schema/manifest.schema.json"><code>schema/manifest.schema.json</code></a>.</p>
+      </blockquote>
+      <h2>What it is</h2>
+      <p>A tiny JSON file at the <strong>root of the resource pack zip</strong>, next to <code>pack.mcmeta</code>.
+      It lets a pack <strong>claim</strong> which Ares product it is and where its registry lives.
+      Minecraft ignores unknown root files, so the game never sees it.</p>
+      <pre><code>my-pack.zip
+      ├── pack.mcmeta
+      ├── pack.png
+      ├── ares.meta.json      ← here, at the root
+      └── assets/…
+      </code></pre>
+      <h2>Format</h2>
+      <pre><code class="language-json">{
+        &quot;schema&quot;: 1,
+        &quot;owner&quot;: &quot;ares-studio&quot;,
+        &quot;product&quot;: &quot;ares-chat&quot;,
+        &quot;packVersion&quot;: &quot;1.4.0&quot;,
+        &quot;registry&quot;: &quot;https://raw.githubusercontent.com/ares-studio-net/pack-registry/main/ares-studio/ares-chat/registry.json&quot;
+      }
+      </code></pre>
+      <h2>Fields</h2>
+      <table>
+      <thead>
+      <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Required</th>
+      <th>Rules</th>
+      </tr>
+      </thead>
+      <tbody><tr>
+      <td><code>schema</code></td>
+      <td>int</td>
+      <td>yes</td>
+      <td>Manifest format version. The merger supports <code>1</code>.</td>
+      </tr>
+      <tr>
+      <td><code>owner</code></td>
+      <td>string</td>
+      <td>yes</td>
+      <td>Lowercase <code>[a-z0-9-]+</code>. Owner folder in the registry repo.</td>
+      </tr>
+      <tr>
+      <td><code>product</code></td>
+      <td>string</td>
+      <td>yes</td>
+      <td>Lowercase <code>[a-z0-9-]+</code>. Product folder in the registry repo.</td>
+      </tr>
+      <tr>
+      <td><code>registry</code></td>
+      <td>string</td>
+      <td>yes</td>
+      <td>Direct <strong>raw</strong> URL to the product&#39;s <code>registry.json</code>.</td>
+      </tr>
+      <tr>
+      <td><code>packVersion</code></td>
+      <td>string</td>
+      <td>no</td>
+      <td>Informational only (semver recommended). Surfaced in the UI.</td>
+      </tr>
+      </tbody></table>
+      <h2>Trust rules</h2>
+      <p>The <code>registry</code> URL determines trust. This is the security boundary of the whole
+      system.</p>
+      <ul>
+      <li><strong>Trusted</strong> — URL starts with
+      <code>https://raw.githubusercontent.com/ares-studio-net/pack-registry/</code>.
+      A trusted, schema-valid registry that lists a colliding codepoint (or covers it
+      in a <code>reservedRange</code>) is what authorizes an <strong>auto-relocation</strong>.</li>
+      <li><strong>Untrusted</strong> — any other URL. The registry is still fetched and used to
+      <em>label</em> conflicts in the report, but it <strong>never triggers relocation</strong>. This
+      stops a malicious pack from shipping its own fake registry to &quot;prove&quot; it owns a
+      codepoint and hijack the merge.</li>
+      </ul>
+      <p>Ownership of a colliding codepoint requires <strong>both</strong>:</p>
+      <ol>
+      <li>a valid <strong>trusted</strong> manifest for product P, <strong>and</strong></li>
+      <li>P&#39;s fetched registry lists that exact codepoint (or it lies inside a
+      <code>reservedRange</code>).</li>
+      </ol>
+      <p>If either is missing, the collision is resolved by plain priority order.</p>
+      <h2>Unknown schema versions</h2>
+      <p>If <code>schema</code> is a version the merger doesn&#39;t support (anything other than <code>1</code>
+      today), the pack is treated as <strong>unmanifested</strong> — a plain third-party pack — and
+      a warning is added to the merge report. The merge still proceeds; the pack simply
+      gets no special Ares handling.</p>
+      <h2>Validation</h2>
+      <ul>
+      <li>Malformed JSON → pack treated as unmanifested, warning surfaced.</li>
+      <li>Missing a required field → treated as unmanifested, warning surfaced.</li>
+      <li><code>owner</code>/<code>product</code> not matching <code>[a-z0-9-]+</code> → treated as unmanifested.</li>
+      <li>Present and valid but <code>registry</code> URL is untrusted → manifest loaded, marked
+      <code>untrusted: true</code>, chip shown in UI, relocation disabled for this pack.</li>
+      </ul>
+      <p>Validation never aborts a merge. A bad manifest only downgrades a pack to plain
+      third-party handling.</p>
+      <h2>Adding it to a pack build</h2>
+      <ol>
+      <li>Reserve a product slug and PUA range (see <code>05-adding-a-product.md</code>).</li>
+      <li>Generate <code>ares.meta.json</code> at build time and place it at the zip root.</li>
+      <li>Point <code>registry</code> at the raw URL of the product&#39;s committed <code>registry.json</code> on
+      <code>main</code>.</li>
+      <li>Ship. The merger detects it automatically on upload.</li>
+      </ol>
+
+    </article>
+    <div class="pager">
+  <a class="pager__prev" href="01-system-overview.html">← System Overview</a>
+  <a class="pager__next" href="03-registry-spec.html">Registry Spec →</a>
+</div>
+    <footer class="site-foot">
+      Generated from <a href="https://github.com/ares-studio-net/pack-registry/blob/main/docs">docs/</a> · edit the Markdown, then run <code>npm run gen-site</code>.
+    </footer>
+  </main>
+</body>
+</html>

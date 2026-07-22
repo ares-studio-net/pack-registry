@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home · Ares Pack Registry Docs</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+  <label for="nav-toggle" class="nav-toggle__btn" aria-label="Toggle navigation">☰</label>
+  <nav class="sidebar">
+  <a class="brand" href="index.html"><span class="brand__mark">◆</span> Ares Pack Registry</a>
+  <p class="sidebar__label">Developer Docs</p>
+  <ul>
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="01-system-overview.html">System Overview</a></li>
+      <li><a href="02-manifest-spec.html">Manifest Spec</a></li>
+      <li><a href="03-registry-spec.html">Registry Spec</a></li>
+      <li><a href="04-merger-behavior.html">Merger Behavior</a></li>
+      <li><a href="05-adding-a-product.html">Adding a Product</a></li>
+      <li><a href="06-plugin-integration-contract.html">Plugin Contract</a></li>
+  </ul>
+  <div class="sidebar__foot">
+    <a href="https://github.com/ares-studio-net/pack-registry" target="_blank" rel="noopener">Registry repo ↗</a>
+    <a href="https://github.com/ares-studio-net/pack-merger" target="_blank" rel="noopener">Merger repo ↗</a>
+  </div>
+</nav>
+  <main class="content">
+    <article class="doc">
+
+      <h1>Ares Pack Registry — Developer Docs</h1>
+      <p class="lead">Internal documentation for the
+        <a href="https://github.com/ares-studio-net/pack-registry">pack-registry</a> and the
+        <a href="https://github.com/ares-studio-net/pack-merger">pack-merger</a>.</p>
+
+      <blockquote>
+        <p><strong>The core invariant:</strong> <code>id</code> and <code>shortcode</code> never change.
+        <code>codepoint</code> may change. Consumers key on the stable <code>id</code>, so a colliding
+        codepoint can be relocated without breaking the shortcodes players type.</p>
+      </blockquote>
+
+      <h2>Contents</h2>
+      <ul class="toc">
+        <li><a href="01-system-overview.html"><span class="num">01</span> System Overview</a></li>
+        <li><a href="02-manifest-spec.html"><span class="num">02</span> Manifest Spec</a></li>
+        <li><a href="03-registry-spec.html"><span class="num">03</span> Registry Spec</a></li>
+        <li><a href="04-merger-behavior.html"><span class="num">04</span> Merger Behavior</a></li>
+        <li><a href="05-adding-a-product.html"><span class="num">05</span> Adding a Product</a></li>
+        <li><a href="06-plugin-integration-contract.html"><span class="num">06</span> Plugin Contract</a></li>
+      </ul>
+
+      <h2>Where to start</h2>
+      <p>New to the system? Read <a href="01-system-overview.html">System Overview</a> first — it maps how a
+        pack, its manifest, the registry, the merger and the relocation snippet fit together.</p>
+    </article>
+    <div class="pager">
+  <span></span>
+  <a class="pager__next" href="01-system-overview.html">System Overview →</a>
+</div>
+    <footer class="site-foot">
+      Generated from <a href="https://github.com/ares-studio-net/pack-registry/blob/main/docs">docs/</a> · edit the Markdown, then run <code>npm run gen-site</code>.
+    </footer>
+  </main>
+</body>
+</html>

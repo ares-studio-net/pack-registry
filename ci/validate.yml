@@ -47,3 +47,6 @@ jobs:
 
       - name: Check TREE.md is up to date
         run: npm run gen-tree:check
+
+      - name: Check docs site is up to date
+        run: npm run gen-site:check

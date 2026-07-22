@@ -7,13 +7,17 @@
   "scripts": {
     "validate": "tsx scripts/validate.ts",
     "gen-tree": "tsx scripts/gen-tree.ts",
-    "gen-tree:check": "tsx scripts/gen-tree.ts --check"
+    "gen-tree:check": "tsx scripts/gen-tree.ts --check",
+    "gen-site": "tsx scripts/gen-site.ts",
+    "gen-site:check": "tsx scripts/gen-site.ts --check"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@types/node": "^26.1.1",
     "ajv": "^8.17.1",
+    "marked": "^14.1.4",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }
