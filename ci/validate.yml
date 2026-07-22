@@ -1,0 +1,49 @@
+# CI workflow definition for the pack-registry repo.
+#
+# ACTIVATION: move this file to `.github/workflows/validate.yml` and commit:
+#     mkdir -p .github/workflows
+#     git mv ci/validate.yml .github/workflows/validate.yml
+#     git commit -m "Activate registry CI"
+#
+# It lives here (outside .github/workflows/) only because the automation
+# account that created this branch lacks the GitHub OAuth `workflow` scope,
+# which blocks pushing anything under .github/workflows/. The content below is
+# the final, intended workflow — no edits needed, just relocation.
+
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history so validate.ts can diff codepoints against the base branch.
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Ensure base ref is available
+        if: github.event_name == 'pull_request'
+        run: git fetch origin "${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}" || true
+
+      - name: Validate registries
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+        run: npm run validate
+
+      - name: Check TREE.md is up to date
+        run: npm run gen-tree:check

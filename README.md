@@ -46,7 +46,17 @@ docs/                              # internal developer documentation
    npm run validate     # schema + semantic checks
    ```
 6. Commit the regenerated `TREE.md` alongside your `registry.json` change.
-7. Open a PR. CI (`validate.yml`) re-runs validation and the TREE.md check.
+7. Open a PR. CI re-runs validation and the TREE.md check.
+
+> **Maintainer note — activating CI:** the workflow definition ships at
+> [`ci/validate.yml`](ci/validate.yml) because the account that seeded this repo
+> lacks the GitHub `workflow` OAuth scope needed to push under
+> `.github/workflows/`. To turn CI on, a maintainer with normal repo access runs:
+> ```bash
+> mkdir -p .github/workflows
+> git mv ci/validate.yml .github/workflows/validate.yml
+> git commit -m "Activate registry CI"
+> ```
 
 CI fails the PR if the schema is violated, ids/codepoints are duplicated, a
 codepoint leaves the PUA, a codepoint changed without a `revision` bump, or
