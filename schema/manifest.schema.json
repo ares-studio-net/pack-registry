@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/ares-studio-net/pack-registry/main/schema/manifest.schema.json",
+  "title": "Ares Pack Identity Manifest (ares.meta.json)",
+  "description": "Placed at the root of a resource pack zip, next to pack.mcmeta. Claims product identity; the registry proves ownership.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "owner", "product", "registry"],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1,
+      "description": "Manifest format version. The merger supports 1; unknown versions are treated as unmanifested."
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Owner slug, lowercase kebab-case."
+    },
+    "product": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Product slug, lowercase kebab-case."
+    },
+    "packVersion": {
+      "type": "string",
+      "description": "Informational only. Semver recommended."
+    },
+    "registry": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Direct raw URL to the product registry.json. Only URLs under raw.githubusercontent.com/ares-studio-net/pack-registry/ are trusted."
+    }
+  }
+}

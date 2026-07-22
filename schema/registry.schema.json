@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/ares-studio-net/pack-registry/main/schema/registry.schema.json",
+  "title": "Ares Product Glyph Registry",
+  "description": "Machine contract describing every font glyph an Ares product owns. Stable ids, mutable codepoints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "product", "revision", "reservedRanges", "glyphs"],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1,
+      "description": "Registry format version. Only 1 is defined."
+    },
+    "product": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Product slug, lowercase kebab-case. Must match the parent folder name."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Bumped on ANY codepoint change. Consumers compare this to detect updates."
+    },
+    "reservedRanges": {
+      "type": "array",
+      "minItems": 1,
+      "description": "PUA ranges this product has reserved. All must fall inside E000-F8FF.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "$ref": "#/$defs/codepoint" },
+          "to": { "$ref": "#/$defs/codepoint" }
+        }
+      }
+    },
+    "glyphs": {
+      "type": "array",
+      "description": "Every glyph owned by this product.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "shortcode", "codepoint", "texture"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Stable id. NEVER changes once published."
+          },
+          "shortcode": {
+            "type": "string",
+            "pattern": "^:[a-z0-9_]+:$",
+            "description": "Chat shortcode, e.g. :fire:. NEVER changes once published."
+          },
+          "codepoint": { "$ref": "#/$defs/codepoint" },
+          "texture": {
+            "type": "string",
+            "pattern": "^assets/[a-z0-9_./-]+\\.png$",
+            "description": "Path inside the pack to the glyph texture."
+          },
+          "since": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+            "description": "Optional semver of the product release that introduced the glyph."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "codepoint": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{4}$",
+      "description": "Uppercase 4-digit hex codepoint, no U+ prefix. Semantic validation enforces PUA range E000-F8FF."
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "product": "ares-chat",
+  "revision": 1,
+  "reservedRanges": [{ "from": "E800", "to": "E9FF" }],
+  "glyphs": [
+    { "id": "fire",     "shortcode": ":fire:",     "codepoint": "E801", "texture": "assets/ares/textures/font/fire.png",     "since": "1.0.0" },
+    { "id": "heart",    "shortcode": ":heart:",    "codepoint": "E802", "texture": "assets/ares/textures/font/heart.png",    "since": "1.0.0" },
+    { "id": "skull",    "shortcode": ":skull:",    "codepoint": "E803", "texture": "assets/ares/textures/font/skull.png",    "since": "1.0.0" },
+    { "id": "gg",       "shortcode": ":gg:",       "codepoint": "E804", "texture": "assets/ares/textures/font/gg.png",       "since": "1.0.0" },
+    { "id": "laugh",    "shortcode": ":laugh:",    "codepoint": "E805", "texture": "assets/ares/textures/font/laugh.png",    "since": "1.0.0" },
+    { "id": "cry",      "shortcode": ":cry:",      "codepoint": "E806", "texture": "assets/ares/textures/font/cry.png",      "since": "1.0.0" },
+    { "id": "star",     "shortcode": ":star:",     "codepoint": "E807", "texture": "assets/ares/textures/font/star.png",     "since": "1.0.0" },
+    { "id": "check",    "shortcode": ":check:",    "codepoint": "E808", "texture": "assets/ares/textures/font/check.png",    "since": "1.0.0" },
+    { "id": "cross",    "shortcode": ":cross:",    "codepoint": "E809", "texture": "assets/ares/textures/font/cross.png",    "since": "1.0.0" },
+    { "id": "crown",    "shortcode": ":crown:",    "codepoint": "E80A", "texture": "assets/ares/textures/font/crown.png",    "since": "1.0.0" },
+    { "id": "gem",      "shortcode": ":gem:",      "codepoint": "E80B", "texture": "assets/ares/textures/font/gem.png",      "since": "1.0.0" },
+    { "id": "sword",    "shortcode": ":sword:",    "codepoint": "E80C", "texture": "assets/ares/textures/font/sword.png",    "since": "1.0.0" },
+    { "id": "shield",   "shortcode": ":shield:",   "codepoint": "E80D", "texture": "assets/ares/textures/font/shield.png",   "since": "1.0.0" },
+    { "id": "bow",      "shortcode": ":bow:",      "codepoint": "E80E", "texture": "assets/ares/textures/font/bow.png",      "since": "1.0.0" },
+    { "id": "potion",   "shortcode": ":potion:",   "codepoint": "E80F", "texture": "assets/ares/textures/font/potion.png",   "since": "1.0.0" },
+    { "id": "coin",     "shortcode": ":coin:",     "codepoint": "E810", "texture": "assets/ares/textures/font/coin.png",     "since": "1.1.0" },
+    { "id": "warning",  "shortcode": ":warning:",  "codepoint": "E811", "texture": "assets/ares/textures/font/warning.png",  "since": "1.1.0" },
+    { "id": "info",     "shortcode": ":info:",     "codepoint": "E812", "texture": "assets/ares/textures/font/info.png",     "since": "1.1.0" },
+    { "id": "discord",  "shortcode": ":discord:",  "codepoint": "E813", "texture": "assets/ares/textures/font/discord.png",  "since": "1.2.0" },
+    { "id": "tada",     "shortcode": ":tada:",     "codepoint": "E814", "texture": "assets/ares/textures/font/tada.png",     "since": "1.2.0" },
+    { "id": "thumbsup", "shortcode": ":thumbsup:", "codepoint": "E815", "texture": "assets/ares/textures/font/thumbsup.png", "since": "1.3.0" },
+    { "id": "clown",    "shortcode": ":clown:",    "codepoint": "E816", "texture": "assets/ares/textures/font/clown.png",    "since": "1.4.0" }
+  ]
+}

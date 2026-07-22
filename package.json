@@ -1,0 +1,20 @@
+{
+  "name": "pack-registry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public glyph registry for Ares Studio products, plus validation + tree-generation tooling.",
+  "type": "module",
+  "scripts": {
+    "validate": "tsx scripts/validate.ts",
+    "gen-tree": "tsx scripts/gen-tree.ts",
+    "gen-tree:check": "tsx scripts/gen-tree.ts --check"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
